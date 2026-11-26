@@ -1,22 +1,18 @@
 # AGENTS.md
 
-<!-- INSFORGE:START -->
-## InsForge backend
+## Project backend
 
-This project uses [InsForge](https://insforge.dev): an all-in-one, open-source Postgres-based backend (BaaS) that gives this app a database, authentication, file storage, edge functions, realtime, an AI model gateway, and payments through one platform.
+DeshConnect uses **Supabase** for authentication, PostgreSQL data, and private/public Storage, with **Cloudflare R2** for public media when configured.
 
-- **Project:** **deshconnect** (API base `https://qk8ksk3i.us-east.insforge.app`)
-- **Skills:** these InsForge skills are installed for supported coding agents. Reach for them before implementing any InsForge feature instead of guessing the API:
-  - `insforge`: app code with the `@insforge/sdk` client (database CRUD, auth, storage, edge functions, realtime, AI, email, and Stripe payments).
-  - `insforge-cli`: backend and infrastructure via the `insforge` CLI (projects, SQL, migrations, RLS policies, storage buckets, functions, secrets, payment setup, schedules, deploys).
-  - `insforge-debug`: diagnosing failures (SDK/HTTP errors, RLS denials, auth and OAuth issues) and running security or performance audits.
-  - `insforge-integrations`: wiring external auth providers (Clerk, Auth0, WorkOS, Better Auth, etc.) for JWT-based RLS, or the OKX x402 payment facilitator.
-  - `find-skills`: discovering additional skills on demand.
-- **Credentials:** app code reads keys from `.env.local`; the CLI reads `.insforge/project.json`. Never hardcode or commit keys.
+- Do not add InsForge SDK, auth, database, or storage dependencies.
+- Preserve the existing Supabase project, database records, Auth users, RLS policies, and Storage buckets.
+- Do not change authentication flows or database schemas unless the task explicitly requires it.
+- Some service modules and compatibility adapters still have legacy `insforge` names, but their current database implementation calls Supabase. Do not delete or rename them without migrating every importer and verifying the build.
+- `NEXT_PUBLIC_INSFORGE_URL` is retained only as an optional legacy image-host setting while old stored image URLs may exist. It is not used for authentication or database requests. Do not remove its image compatibility until legacy URLs have been migrated and checked.
+- New public media should use the existing R2 upload flow when configured, otherwise Supabase Storage. Private attachments must remain in private Supabase Storage with the existing access controls.
+- Keep the UI, routes, server actions, data contracts, and current design unchanged when doing backend cleanup.
+- Never delete the legacy cloud project or its stored objects as part of a source-code cleanup. Verify backups and migrate any remaining assets first.
 
-Key patterns:
+## Development checks
 
-- Database inserts take an array: `insert([{ ... }])`.
-- Reference users with `auth.users(id)`; use `auth.uid()` in RLS policies.
-- For storage uploads, persist both the returned `url` and `key`.
-<!-- INSFORGE:END -->
+Run `npm run typecheck`, `npm test`, and `npm run build` after code changes when the environment permits.
