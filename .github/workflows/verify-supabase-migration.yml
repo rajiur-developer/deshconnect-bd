@@ -17,7 +17,6 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
       NEXT_PUBLIC_INSFORGE_URL: https://legacy.example.invalid
-      NEXT_PUBLIC_INSFORGE_ANON_KEY: ci-placeholder
       NEXT_PUBLIC_R2_PUBLIC_URL: https://media.example.invalid
       NEXT_PUBLIC_APP_URL: https://deshconnect.example.invalid
     steps:
